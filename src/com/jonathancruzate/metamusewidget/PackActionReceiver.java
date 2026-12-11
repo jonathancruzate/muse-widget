@@ -53,12 +53,12 @@ public class PackActionReceiver extends BroadcastReceiver {
                 public void run() {
                     try {
                         if (dnd) {
-                            boolean on = PackPrefs.contextDndOn(app);
-                            Bundle r = DaClient.execute(app,
+                            // Stateless toggle (v5.3.7): direction comes
+                            // from the phone's live interruption filter,
+                            // never a stored belief.
+                            boolean on = PackPrefs.liveDndOn(app);
+                            DaClient.execute(app,
                                     on ? "dnd_off" : "dnd_on");
-                            if (r.getBoolean(DaContract.KEY_OK, false)) {
-                                PackPrefs.putContextDndOn(app, !on);
-                            }
                         } else {
                             DaClient.execute(app, "media_play_pause");
                         }

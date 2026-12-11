@@ -91,12 +91,27 @@ final class PackPrefs {
 
     // ---- Last known DND state (House Control toggle memory) ----
 
-    static boolean contextDndOn(Context ctx) {
-        return prefs(ctx).getBoolean("ctx_dnd_on", false);
-    }
-
-    static void putContextDndOn(Context ctx, boolean on) {
-        prefs(ctx).edit().putBoolean("ctx_dnd_on", on).apply();
+    /**
+     * LIVE Do Not Disturb state, read from the system at call time
+     * (v5.3.7 stateless fix). The old ctx_dnd_on stored belief could
+     * diverge from the phone whenever DND changed anywhere else
+     * (modes, quick settings, Device Assistance), and the toggle then
+     * fired the wrong-direction absolute verb. The interruption
+     * filter is world-readable: ALL means DND off, anything else
+     * (PRIORITY / ALARMS / NONE) means some DND is on. No stored
+     * state decides the toggle direction anymore.
+     */
+    static boolean liveDndOn(Context ctx) {
+        try {
+            android.app.NotificationManager nm =
+                    (android.app.NotificationManager) ctx.getSystemService(
+                            Context.NOTIFICATION_SERVICE);
+            if (nm == null) return false;
+            return nm.getCurrentInterruptionFilter()
+                    != android.app.NotificationManager.INTERRUPTION_FILTER_ALL;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     // ---- Theme mode (Pack v5.2.0 per-mode theming) ----
