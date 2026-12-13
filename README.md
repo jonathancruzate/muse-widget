@@ -2,7 +2,7 @@
 
 Home-screen widget and **Muse companion layer** for **Muse from Meta**
 (`com.facebook.aura`) on Samsung Galaxy devices, running on stock
-One UI Home. Current release: **v5.2.0 — Muse Launcher Pack**.
+One UI Home. Current release: **v5.3.7, Muse Launcher Pack**.
 
 ## Screenshots
 
@@ -367,7 +367,7 @@ MIT — see [LICENSE](LICENSE).
 
 Just give this prompt to your Muse:
 
-> "Install Muse Widget from https://github.com/jonathancruzate/meta-muse-widget — read the README, install the latest release on my phone, and set it up for me."
+> "Install Muse Widget from https://github.com/jonathancruzate/muse-widget — read the README, install the latest release on my phone, and set it up for me."
 
 Or add this repo in [Obtainium](https://github.com/ImranR98/Obtainium) — it tracks the GitHub releases and keeps the app updated automatically. It works really well.
 
