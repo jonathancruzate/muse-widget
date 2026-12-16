@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget container card (v5.3.4): 26dp radius over the
+     widget_container token, matching the official Muse app
+     widget containers (night #1F1F1F). Widget-only: bg_card keeps
+     its 18dp One UI radius for the Activities that use it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="20dp" />
+    <solid android:color="@color/widget_container" />
+</shape>
