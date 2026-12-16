@@ -1731,3 +1731,32 @@ the VM adb helper endpoint did not answer after its cycle, so the
 install used the live PC wireless adb lane instead; Muse was
 restored to the front afterward, and temporary dumps that had
 captured chat text were deleted from the PC and phone.
+
+GitHub sync record for v5.4.2, verified Dec 15, 2026 at about
+10:27 PM ET. The v5.4.2 changes were already on
+jonathancruzate/muse-widget main before this check; nothing had
+to be re-pushed except this record. Snapshot push commit
+86da00e0a16dcb505bb77700b940f2faa2165ae0 (31 scrubbed text
+files from github-export, including PanelLocalData.java,
+build.sh at version 5.4.2 code 55, SKILL.md, README.md, and
+this report). Remote lane files were deleted separately,
+because snapshot push cannot delete: PanelDataClient
+efcaf22ea5cd, PanelWidgetData cd6fbc55f5ea, LiveUpdateFeeder
+7482f1e147d9, tools/panel-brief-push.py 46206e1589d3, and
+refs/LIVE-DATA-LANE-DESIGN.md 5bb1e449d866. A repo
+completeness fix followed at head
+85874355c21e3ec0b4a0601707b458629ef6bf42, adding the
+bg_widget_card drawable the widget layouts referenced.
+Read-back evidence at that head: build.sh shows version-code
+55 and version-name 5.4.2, PanelLocalData.java is present,
+PanelDataClient.java, tools/panel-brief-push.py, and
+refs/LIVE-DATA-LANE-DESIGN.md return not found, and the
+build.sh, BUILD-REPORT.md, and SKILL.md blob hashes match the
+local github-export copies exactly. Topics verified still
+set: android, android-widget, appwidget, companion-app,
+home-screen-widget, muse, muse-spark, one-ui, samsung. No
+keystores, secrets, slug or endpoint values, or workflow
+files were pushed. Staged with reason: launcher icon PNGs
+remain a text-only snapshot limitation, noted in the sync
+record; they do not affect the v5.4.2 deletion. This record
+itself is pushed as a follow-up commit on top of 8587435.
