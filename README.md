@@ -2,21 +2,19 @@
 
 Home-screen widget and **Muse companion layer** for **Muse from Meta**
 (`com.facebook.aura`) on Samsung Galaxy devices, running on stock
-One UI Home. Current release: **v5.3.7, Muse Launcher Pack**.
+One UI Home. Current release: **v5.4.1, Muse Launcher Pack** (Dec 15, 2026).
 
-## Screenshots
+## v5.4.1 (2026-12-15): Muse Panel merged back into Launcher Pack
 
-![Muse Widget Customize screen](docs/screenshots/widget-customize-top.png)
-
-*The Customize screen: live preview of the Muse bar, bar style, theme, and transparency.*
-
-![Muse Widget Customize screen, shortcut panel](docs/screenshots/widget-customize-scrolled.png)
-
-*Further down: the shortcut panel and voice mode settings.*
-
-![Muse Widget shortcut picker](docs/screenshots/widget-picker.png)
-
-*Picking the right-button shortcut.*
+Muse Panel lives inside Launcher Pack: the Muse today panel
+activity, the resizable panel widget, and the Muse / Ask Muse
+Quick Settings tiles are all part of this app. A standalone Panel
+app briefly existed during the Dec 14, 2026 suite redesign; it was
+merged back and removed on Dec 15, 2026, after a full diff showed
+it carried nothing Launcher Pack lacked. There is no separate
+Panel app to install. v5.4.1 (code 54) is the merge release,
+version bump only, no behavior change. APK SHA-256
+`348c02a5c77a065d34f0561197ce5ee0cdf26aedd283835ef9e6c56ee8151e85`.
 
 ## Status note — 2026-11-07: the Panel widget steps aside; the app stays
 
@@ -367,7 +365,7 @@ MIT — see [LICENSE](LICENSE).
 
 Just give this prompt to your Muse:
 
-> "Install Muse Widget from https://github.com/jonathancruzate/muse-widget — read the README, install the latest release on my phone, and set it up for me."
+> "Install Muse Widget from https://github.com/jonathancruzate/meta-muse-widget — read the README, install the latest release on my phone, and set it up for me."
 
 Or add this repo in [Obtainium](https://github.com/ImranR98/Obtainium) — it tracks the GitHub releases and keeps the app updated automatically. It works really well.
 

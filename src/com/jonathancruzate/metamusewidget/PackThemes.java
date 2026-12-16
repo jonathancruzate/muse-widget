@@ -54,7 +54,7 @@ final class PackThemes {
                 views.setInt(R.id.tile_root, "setBackgroundResource",
                         R.drawable.bg_pack_card_nightdim);
                 views.setTextColor(R.id.tv_kind,
-                        Color.parseColor("#007FFD"));
+                        Color.parseColor("#F5F5F5"));
                 views.setTextColor(R.id.tv_value,
                         Color.parseColor("#F5F5F5"));
                 views.setTextColor(R.id.tv_body,

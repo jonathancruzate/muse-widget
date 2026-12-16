@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The shortcut panel widget (v4.10.0): a One UI focus block
-     (bg_card, 18dp) with up to eight medium-card cells (bg_cell,
-     14dp) in two rows of four. Cells the user hasn't filled are
+<!-- The shortcut panel widget (v4.10.0): a widget card
+     (bg_widget_card, 26dp since v5.3.4) with up to eight inner
+     cells (bg_cell, 18dp since v5.3.4) in two rows of four. Cells the user hasn't filled are
      GONE at render time. ONLY RemoteViews-supported classes live
      here (LinearLayout / ImageView / TextView) — a plain View in
      a widget layout is what broke rendering in v4.3.2. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_card"
+    android:background="@drawable/bg_widget_card"
     android:orientation="vertical"
     android:padding="10dp">
 

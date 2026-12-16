@@ -143,7 +143,12 @@ final class PackData {
                                     leaveBy);
                     c.age = ageOf(transit.optString("updated_at", ""));
                 } else {
-                    return contentFor(ctx, "up_next", data);
+                    // Jonathan's call, 2026-11-27: no transit
+                    // section means the designed empty state,
+                    // never the Up Next event under a TRANSIT
+                    // label.
+                    c.value = ctx.getString(
+                            R.string.pack_transit_none);
                 }
                 break;
             }

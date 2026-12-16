@@ -1,11 +1,11 @@
 # Meta Muse Widget — Muse's home-screen front door to Muse
 
-The widget and companion app Muse built for the user's Galaxy S24+:
+The widget and companion app Muse built for Jonathan's Galaxy S24+:
 a search-bar widget, a live Muse panel (activity + widget), and an
 activities shortcut system for the Muse app (`com.facebook.aura`),
 all on stock One UI Home. It was built when Muse shipped no widgets
 of its own. **Placement status (2026-11-07): Muse now ships native
-Spaces widgets, and the user replaced the Muse Panel widget on his
+Spaces widgets, and Jonathan replaced the Muse Panel widget on his
 home screen with them — the Daily Brief space widget is the one he
 showed live that evening. Do not assume the Panel widget is placed
 or is his primary home-screen surface. **His decision the same
@@ -13,15 +13,16 @@ evening: keep this app for its search bar and shortcuts** — the app
 is not retired; only the Panel widget was replaced, and the panel
 data lane below stays as-is. A note of the change is in the
 project's GitHub README (Status note — 2026-11-07).** Project:
-`<workspace>/meta-muse-widget/` (public repo
-`jonathancruzate/meta-muse-widget`); the full build history is
-`BUILD-REPORT.md` in that folder.
+`~/workspace/muse-widget/` (public repo
+`jonathancruzate/muse-widget`, renamed from meta-muse-widget);
+the full build history is `BUILD-REPORT.md` in that folder.
 
-This skill ships with the app (the user's standing rule, 2026-11-03:
+This skill ships with the app (Jonathan's standing rule, 2026-11-03:
 every APK we build carries a skill teaching Muse how to interact with
 and use it). The in-repo copy is
-`<workspace>/meta-muse-widget/SKILL.md`; the installed copy is
-`<workspace>/custom-skills/local-meta-muse-widget/SKILL.md`. They are
+`~/workspace/muse-widget/SKILL.md` (the GitHub export copy is
+`~/workspace/muse-widget/github-export/SKILL.md`); the installed copy is
+`~/workspace/custom-skills/local-meta-muse-widget/SKILL.md`. They are
 the same document — update both in the same handling, always.
 
 ## Identity and version truth
@@ -31,7 +32,7 @@ the same document — update both in the same handling, always.
   GitHub project name; the old package line is abandoned). Display
   label: **Muse Launcher Pack** since v5.0.0 (was Muse Widget
   through v4.12.2). minSdk 24, targetSdk 35.
-- **Latest build: v5.3.1 (versionCode 46)** — widget name/update-time text matched to the Muse app's Spaces widget styles (extracted from his installed Muse 15.0.0.3.156: name 15sp wght 600 #111112 ls .015; update time 13sp #99000409, night #99F2F7FF, ls .01; system font stands in for Optimistic). Prior: v5.3.0 (versionCode 45)** —
+- **Current build: v5.4.1 (versionCode 54), Dec 15, 2026, the Panel merge-back release (see the merge section at the end).** Prior suite build v5.4.0 (code 53), Dec 14, 2026. Older record: PUBLIC v5.3.1 (versionCode 46) — widget name/update-time text matched to the Muse app's Spaces widget styles (from his installed Muse 15.0.0.3.156: name 15sp wght 600 #111112 ls .015; update time 13sp #99000409, night #99F2F7FF, ls .01; system font stands in for Optimistic in public). **PRIVATE v5.3.2 (versionCode 47)** — same source + the real Optimistic VF bundled (private/build-private.sh; phone-only, NEVER published; public versioning resumes at 5.3.3). Prior: v5.3.0 (versionCode 45)** —
   `Meta-Muse-Widget-5.2.0.apk` in the project root, SHA-256
   `0f2ef6d7854cab6248c6822cb5ed755a344b9cdb3d9479c8985ab85a84468fff`.
   The v5 line is the Muse Launcher Pack (below); intermediate
@@ -150,12 +151,23 @@ Permissions: QUERY_ALL_PACKAGES (find Muse + fallback packages),
 INTERNET (Google Suggest + panel fetch), READ_CALENDAR (Up next),
 READ_EXTERNAL_STORAGE ≤ API 32 (wallpaper for the glass pill).
 
-## The panel data lane (Muse's side of the contract)
+## The panel data lane (Muse's side of the contract) — RETIRED 2026-11-29
+
+**RETIRED 2026-11-29 at Jonathan's order.** The mode-sync Cloudflare Worker
+that served the panel was retired and all its zone routes were deleted
+(`/bridge*`, `/mode-sync*`, `/panel-data*`, `/st-webhook/mode-*`). Jonathan
+explicitly chose to let the panel go dark rather than migrate the lane: the
+panel-brief-push step was removed from the daily-brief refresh pipeline the
+same night (the script file stays in `tools/` as a retired record), and the
+panel tiles degrade to their designed empty states when the feed is absent.
+Everything below in this section is the historical contract — do not revive
+the lane, re-point the endpoint, or re-add the push step without a fresh
+order from Jonathan.
 
 - Since v4.9.1 the panel endpoint is a **user setting**, not a
   build artifact: Customize → Panel data endpoint → paste the full
   URL. The app ships unconfigured and shows its "not configured"
-  state until then. the user's endpoint value is a secret — it
+  state until then. Jonathan's endpoint value is a secret — it
   lives in his phone's setting and server-side config; **never
   print it, and never bake it into a build** (the no-secrets guard
   fails the build if the retired slug value, either Worker secret,
@@ -163,7 +175,11 @@ READ_EXTERNAL_STORAGE ≤ API 32 (wallpaper for the glass pill).
 - Muse maintains the server side: the mode-sync Worker serves the
   merged panel JSON (brief distillate + house desired-vs-actual),
   and `tools/panel-brief-push.py` distills
-  `<workspace>/daily-brief/dashboard_snapshot.json` and posts it —
+  `~/workspace/daily-brief/dashboard_snapshot.json` and posts it
+  (since the 2026-11-16 /bridge migration it posts at
+  `https://jonathancruzate.com/bridge` with the phone lane secret;
+  the panel-data read route itself is capability-slug based and
+  unchanged) —
   wired as a step of the daily-brief compile job; a failed push
   must never block the brief. Design record:
   `refs/LIVE-DATA-LANE-DESIGN.md`.
@@ -177,7 +193,7 @@ READ_EXTERNAL_STORAGE ≤ API 32 (wallpaper for the glass pill).
 Raw (non-Gradle) build, entirely from the project folder:
 
 ```
-cd <workspace>/meta-muse-widget && ./build.sh
+cd ~/workspace/muse-widget && ./build.sh
 ```
 
 Vendored Android SDK in `tools/` (build-tools 35.0.0, platform
@@ -252,7 +268,7 @@ of its legacy shortcut handling; layout and rendering untouched).
 
 ## Workflow use
 
-- When the user wants a Muse action from the home screen, the
+- When Jonathan wants a Muse action from the home screen, the
   answer is an **activity**: check the picker's 27 first
   (`UriCatalog`) before proposing anything new, and remember new
   activities are prompt stems or ungated surfaces — never a new
@@ -263,7 +279,7 @@ of its legacy shortcut handling; layout and rendering untouched).
   historical failures were host-side (render break, wedged state,
   deep sleep), not data-side.
 - Every build/change upstreams in the same handling: source push
-  to `jonathancruzate/meta-muse-widget` (the `github-export/` tree
+  to `jonathancruzate/muse-widget` (the `github-export/` tree
   is the export mirror — reconcile it, don't copy blindly; it has
   diverged before), GitHub Release where it ships one, BUILD-REPORT
   note, and this skill if the procedure changed.
@@ -305,11 +321,13 @@ Home stays the launcher; the pack adds:
   (App Pairs sequenced via DA app_launch when paired),
   HouseActivity, SetupWizardActivity (self-checking setup +
   drift report via PackDrift), PackVoiceActivity.
-- **Feed bundle v2:** the panel lane now also serves
+- **Feed bundle v2:** the panel lane also served
   up_next / transit / money distillates (Worker feed_version
-  2; producer panel-brief-push.py). Tiles degrade to designed
-  empty states when a feed is absent. Money has no producer
-  yet (no finance distillate in the brief snapshot).
+  2; producer panel-brief-push.py). **The lane was retired
+  2026-11-29 with the mode-sync Worker (see the panel data
+  lane section above) — the feeds are absent by design now,
+  and tiles sit in their designed empty states.** Money never
+  had a producer (no finance distillate in the brief snapshot).
 - **Device Assistance local channel:** DaClient ->
   ContentProvider call() on DA's LocalChannel (cert-verified
   + pairing token; see the Device Assistance skill). Pack
@@ -327,3 +345,48 @@ Home stays the launcher; the pack adds:
   absent and the build fails on any lambda). Compile jar is
   android-36 since v5.1.0. The render + no-secrets guards
   cover every new layout/provider automatically.
+
+## Design: Muse Android suite design system (Dec 14, 2026)
+
+This app follows the shared suite spec at
+`~/workspace/android-suite-design/DESIGN-SYSTEM.md` (derived from
+`local-muse-spaces-apps`): canvas `#F3F3F1` / `#000000`, card
+`#FFFFFF` / `#1C1C1E`, selected fill `#E7E7EA` / `#3A3A3C`, primary
+text `#1B1B1B` / `#F2F2F7`, muted `#6E6E73` / `#98989F`, hairline
+`#E3E3E0` / `#2C2C2E`, urgent `#D93025` / `#FF453A`, accent is the
+near-black / near-white pill. Cards 20dp radius (28dp large detail),
+pill actions, flat hairline rows, 16dp screen padding, title 22sp
+medium, row name 16sp medium, body 14sp, muted 13sp, same-line
+same-height controls, text fits its element, one control per
+function, no decision-narrating notes. Light and dark both follow
+the system. UI only: behavior, permissions, and signing preserved.
+Platform override: home-screen widget sizes, RemoteViews, and the user-selectable theme options (Stephany, system palette, custom hue) keep their platform and user-choice rules; the default surfaces take suite tokens, 20dp card radius, 28dp large panel card, pill actions. v5.4.1 (code 54).
+
+## Muse Panel merged back (2026-12-15)
+
+Jonathan's order Dec 15, 2026 at 9:38 PM ET: "Merge Panel back into
+Launcher Pack and remove the separate app." Done the same evening as
+Launcher Pack v5.4.1 (code 54), APK SHA-256
+348c02a5c77a065d34f0561197ce5ee0cdf26aedd283835ef9e6c56ee8151e85.
+
+Panel lives inside Launcher Pack: MusePanelActivity, the resizable
+panel widget (MusePanelWidgetProvider), and the Muse / Ask Muse QS
+tiles are all in this app, reached through the "Muse today" app-icon
+shortcut (widget://shortcut/muse), the QS tile, and the widget
+picker. There is no separate Panel app anymore. The standalone
+Muse Panel 1.0.0 (com.jonathancruzate.musepanel), first packaged
+Dec 14, 2026 during the suite redesign, was a split of an older
+line; a full diff found zero Panel-only source or resource files,
+the Dec 14 suite styling already identical in both, and Launcher
+Pack ahead wherever they differed, so no code port was needed and
+5.4.1 is a version-bump merge release. Panel's build-time baked
+panel endpoint and its gated-URI copy mode were deliberately not
+brought back. Standalone Panel was absent on Fold8, Duo, and S24+
+at verification time Dec 15, 2026, with absence verified by package
+read-back on all three; 5.4.1 was installed and Panel-verified on
+all three. The standalone source is archived privately at
+~/workspace/archive/retired-apps/muse-panel-1.0.0-retired-2026-12-15
+(keystore never committed). Do not rebuild, reinstall, or
+re-split the standalone Panel app without a fresh order. There is
+no installed local-muse-panel skill; this skill is the Panel
+surface's skill.

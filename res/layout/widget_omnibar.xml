@@ -37,5 +37,6 @@
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:contentDescription="@string/pack_voice_name"
-        android:src="@drawable/ic_mic" />
+        android:src="@drawable/ic_mic"
+        android:tint="@color/foreground" />
 </LinearLayout>

@@ -51,7 +51,10 @@ public class ShortcutPanelWidgetProvider extends AppWidgetProvider {
     private void updateOne(Context context, AppWidgetManager manager, int id) {
         RemoteViews views = new RemoteViews(context.getPackageName(),
                 R.layout.widget_shortcuts);
-        int accent = BarStyle.accent(context);
+        // White-only widget accent (v5.3.4, Jonathan's correction):
+        // shortcut glyphs render in the primary foreground (white
+        // at night), not the search bar's theme accent.
+        int accent = context.getColor(R.color.foreground);
         int foreground = context.getColor(R.color.foreground);
         List<String> labels = WidgetPrefs.panelShortcuts(context);
 

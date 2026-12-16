@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One UI 9 medium card: 14dp radius (standard section 9). -->
+<!-- Widget inner cell: 18dp radius (v5.3.4, Muse widget match)
+     over the widget_component token (night #28292B). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="14dp" />
-    <solid android:color="@color/component" />
+    <corners android:radius="20dp" />
+    <solid android:color="@color/widget_component" />
 </shape>
