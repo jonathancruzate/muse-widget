@@ -1,6 +1,8 @@
-# Meta Muse Widget — Muse's home-screen front door to Muse
+# Muse Launcher Pack: Muse's home-screen front door to Muse
 
-The widget and companion app Muse built for Jonathan's Galaxy S24+:
+The widget and companion app Muse built for Jonathan, first on his
+Galaxy S24+ and now installed on his Fold8, S24+, and Surface Duo
+(v5.4.2 verified on all three Dec 15, 2026):
 a search-bar widget, a local Muse panel (activity + widget), and an
 activities shortcut system for the Muse app (`com.facebook.aura`),
 all on stock One UI Home. It was built when Muse shipped no widgets
@@ -37,12 +39,10 @@ the same document — update both in the same handling, always.
   `0f2ef6d7854cab6248c6822cb5ed755a344b9cdb3d9479c8985ab85a84468fff`.
   The v5 line is the Muse Launcher Pack (below); intermediate
   builds v5.0.0 (code 42) and v5.1.0 (code 43) are in
-  BUILD-REPORT.md with their hashes. Staged, not yet installed
-  as of 2026-11-12 (phone ADB lane was down at build time).
+  BUILD-REPORT.md with their hashes.
   Version truth lives in `build.sh` (its `--version-code` /
   `--version-name` on the aapt2 link line); per-version notes live in
-  `BUILD-REPORT.md` (its last entry is v4.12.1 — the v4.12.2 note
-  lives in `github-export/README.md`). Versioned APKs accumulate in
+  `BUILD-REPORT.md`, current through v5.4.2. Versioned APKs accumulate in
   the project root; never treat an older APK there as current.
 - **Signing:** keystore `keystore/metamuse.keystore` (alias
   `onemuse`), cert SHA-256
@@ -91,8 +91,9 @@ feature is built on:
 
 ## What the app contains (per AndroidManifest.xml)
 
-**Widgets (all placed from the launcher's widget picker, group
-"Muse Widget"):**
+**Pre-pack widgets (all placed from the launcher's widget picker,
+group "Muse Widget"; the Launcher Pack providers are listed in
+the v5.x section below, seven providers in total):**
 
 1. **Search bar** (`SearchBarWidgetProvider`) — the 4×1 pill:
    tap opens the ask page; the M logo has its own tap that opens
@@ -248,8 +249,8 @@ of its legacy shortcut handling; layout and rendering untouched).
   first, re-add widgets, re-set preferences.
 - **Verify what's on the phone** before claiming a version is
   live: read `dumpsys package com.jonathancruzate.metamusewidget`
-  for the installed versionCode and compare to build.sh (41 for
-  v4.12.2). Widget state is host state — confirm placement/render
+  for the installed versionCode and compare to build.sh (55 for
+  v5.4.2). Widget state is host state — confirm placement/render
   on-device (picker preview + home screen), never from the APK.
 - Panel widget stale despite the refresh chain: if One UI Device
   care has the app in deep sleep, even allow-while-idle alarms are
