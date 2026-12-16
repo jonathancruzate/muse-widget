@@ -64,8 +64,7 @@ public abstract class PackWidgetProvider extends AppWidgetProvider {
             @Override
             public void run() {
                 try {
-                    PanelDataClient.fetch(app);
-                    LiveUpdateFeeder.syncFromFeed(app);
+                    PanelLocalData.cleanupLegacyLaneState(app);
                     if (SleepReader.refresh(app)) {
                         AppWidgetManager mgr2 =
                                 AppWidgetManager.getInstance(app);

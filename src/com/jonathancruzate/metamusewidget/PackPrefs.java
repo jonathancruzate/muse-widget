@@ -72,6 +72,10 @@ final class PackPrefs {
         return prefs(ctx).getString("ctx_house_mode", "");
     }
 
+    static long contextHouseModeAt(Context ctx) {
+        return prefs(ctx).getLong("ctx_house_mode_at", 0L);
+    }
+
     static void putContextMedia(Context ctx, String text) {
         prefs(ctx).edit().putString("ctx_media_text", text)
                 .putLong("ctx_media_at", System.currentTimeMillis())

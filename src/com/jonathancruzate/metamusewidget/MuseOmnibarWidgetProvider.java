@@ -6,14 +6,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
 
-import org.json.JSONObject;
-
 /**
  * The Muse Omnibar (Pack v5.0.0, design W1): the pack's front
  * door on Muse pages. Body tap opens Muse Search, the Muse
  * mark opens Muse Today, the mic fires voice mode. The idle
- * hint line rotates real state (next event, leave-by, house
- * mode) from the cached feed, it never shows filler.
+ * hint line shows real local state (next calendar event,
+ * then house mode), it never shows filler.
  */
 public class MuseOmnibarWidgetProvider extends PackWidgetProvider {
 
@@ -56,31 +54,14 @@ public class MuseOmnibarWidgetProvider extends PackWidgetProvider {
     }
 
     private String hintText(Context ctx) {
-        JSONObject data = PackData.cachedData(ctx);
-        if (data != null) {
-            JSONObject transit = data.optJSONObject("transit");
-            if (transit != null) {
-                String leaveBy = transit.optString("leave_by", "");
-                if (!leaveBy.isEmpty()) {
-                    return ctx.getString(R.string.pack_leave_by,
-                            leaveBy);
-                }
-            }
-            JSONObject upNext = data.optJSONObject("up_next");
-            if (upNext != null) {
-                String title = upNext.optString("title", "");
-                if (!title.isEmpty()) return title;
-            }
-            PackData.TileContent house =
-                    PackData.contentFor(ctx, "house", data);
-            if (house.value != null && !house.value.isEmpty()) {
-                return house.value;
-            }
-        }
-        String[] ev = PanelWidgetData.hasCalendarPermission(ctx)
-                ? PanelWidgetData.queryNextEvent(ctx) : null;
+        String[] ev = PanelLocalData.hasCalendarPermission(ctx)
+                ? PanelLocalData.queryNextEvent(ctx) : null;
         if (ev != null && ev[0] != null && !ev[0].isEmpty()) {
             return ev[0];
+        }
+        String mode = PackPrefs.contextHouseMode(ctx);
+        if (mode != null && !mode.isEmpty()) {
+            return PanelLocalData.houseOneLine(ctx);
         }
         return ctx.getString(R.string.pack_omnibar_hint);
     }

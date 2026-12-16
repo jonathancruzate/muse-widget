@@ -65,19 +65,14 @@ final class TileRenderer {
 
     static int kindLabelRes(String kind) {
         switch (kind) {
-            case "up_next": return R.string.pack_kind_up_next;
             case "house": return R.string.pack_kind_house;
-            case "transit": return R.string.pack_kind_transit;
             case "media": return R.string.pack_kind_media;
             case "voice": return R.string.pack_kind_voice;
-            case "decide": return R.string.pack_kind_decide;
             case "clock": return R.string.pack_kind_clock;
-            case "money": return R.string.pack_kind_money;
-            case "people": return R.string.pack_kind_people;
             case "sleep": return R.string.pack_kind_sleep;
             case "setup": return R.string.pack_kind_setup;
-            case "brief":
-            default: return R.string.pack_kind_brief;
+            case "up_next":
+            default: return R.string.pack_kind_up_next;
         }
     }
 }

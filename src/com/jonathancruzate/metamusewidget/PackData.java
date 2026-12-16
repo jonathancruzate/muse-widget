@@ -2,24 +2,21 @@ package com.jonathancruzate.metamusewidget;
 
 import android.content.Context;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.TimeZone;
 
 /**
- * Feed bundle v2 shaping for the Muse Launcher Pack tiles
- * (design Section 8). Reads the SAME merged JSON the panel lane
- * already delivers (PanelDataClient cache/fetch, user-configured
- * endpoint, distillate only) and turns it into per-kind tile
- * content. v2 fields (up_next / transit / money, feed_version)
- * are read when present and degrade to designed empty states
- * when absent, so a v1-shaped bundle still renders every tile.
- * Every value carries its feed's own timestamp into the age
- * line; nothing here fakes freshness.
+ * Local tile content for the Muse Launcher Pack.
+ *
+ * The panel data lane was retired on 2026-11-29 and deleted
+ * from the app on 2026-12-15 at Jonathan's order, along with
+ * the purely feed-driven tile kinds (brief, decide, transit,
+ * money, people). Every surviving kind reads an on-device
+ * source: Up Next from the calendar, house mode and media
+ * from Device Assistance context snapshots, sleep from Health
+ * Connect, voice from the pairing state, clock from the
+ * clock, setup from the layout drift check.
  */
 final class PackData {
 
@@ -29,21 +26,34 @@ final class PackData {
         String age = "";
     }
 
-    private PackData() {}
-
-    /** The cached last-good bundle, or null. */
-    static JSONObject cachedData(Context ctx) {
-        PanelDataClient.Result r = PanelDataClient.loadCache(ctx);
-        return r == null ? null : r.data;
+    /** Kinds deleted with the panel data lane, 2026-12-15. */
+    static boolean isDeletedKind(String kind) {
+        return "brief".equals(kind) || "decide".equals(kind)
+                || "transit".equals(kind) || "money".equals(kind)
+                || "people".equals(kind);
     }
 
-    static TileContent contentFor(Context ctx, String kind,
-                                  JSONObject data) {
+    /**
+     * Map a stored kind to a surviving one. Tiles placed before
+     * the lane deletion may carry a deleted kind in PackPrefs;
+     * they render as Up Next instead of stranding.
+     */
+    static String normalizeKind(String kind) {
+        if (kind == null || kind.isEmpty() || isDeletedKind(kind)) {
+            return "up_next";
+        }
+        return kind;
+    }
+
+    private PackData() {}
+
+    static TileContent contentFor(Context ctx, String kind) {
         TileContent c = new TileContent();
+        kind = normalizeKind(kind);
         if ("clock".equals(kind)) {
-            c.value = new SimpleDateFormat("h:mm a", Locale.getDefault())
-                    .format(new Date());
-            c.body = PanelWidgetData.dateText();
+            c.value = new SimpleDateFormat("h:mm a",
+                    Locale.getDefault()).format(new Date());
+            c.body = PanelLocalData.dateText();
             return c;
         }
         if ("voice".equals(kind)) {
@@ -68,155 +78,25 @@ final class PackData {
         if ("setup".equals(kind)) {
             boolean ok = PackDrift.layoutMatchesSpec(ctx);
             c.value = ctx.getString(ok
-                    ? R.string.pack_setup_ok : R.string.pack_setup_drift);
+                    ? R.string.pack_setup_ok
+                    : R.string.pack_setup_drift);
             return c;
         }
-        if (data == null) {
-            c.value = ctx.getString(R.string.pack_no_data);
+        if ("house".equals(kind)) {
+            c.value = PanelLocalData.houseTitle(ctx);
             return c;
         }
-        PanelWidgetData.Model model = PanelWidgetData.fromResult(ctx,
-                wrapResult(data));
-        switch (kind) {
-            case "brief": {
-                c.value = model.headline;
-                StringBuilder b = new StringBuilder();
-                for (int i = 0; i < model.highlights.size()
-                        && i < 3; i++) {
-                    if (b.length() > 0) b.append("\n");
-                    b.append(model.highlights.get(i)[0]);
-                }
-                c.body = b.toString();
-                if (model.statusLine != null) c.age = model.statusLine;
-                break;
-            }
-            case "decide": {
-                JSONObject brief = data.optJSONObject("brief");
-                int n = brief == null ? 0
-                        : brief.optInt("decide_count", 0);
-                c.value = n > 0 ? String.valueOf(n)
-                        : ctx.getString(R.string.pack_decide_none);
-                c.body = n > 0 ? ctx.getString(
-                        R.string.panel_waiting_on_you, n) : "";
-                break;
-            }
-            case "house": {
-                c.value = model.houseTitle;
-                c.body = model.houseSub == null ? "" : model.houseSub;
-                break;
-            }
-            case "up_next": {
-                String[] ev = PanelWidgetData.hasCalendarPermission(ctx)
-                        ? PanelWidgetData.queryNextEvent(ctx) : null;
-                if (ev != null) {
-                    c.value = ev[0];
-                    c.body = ev[1]
-                            + (ev[2] != null && !ev[2].isEmpty()
-                                    ? " · " + ev[2] : "");
-                    break;
-                }
-                JSONObject upNext = data.optJSONObject("up_next");
-                if (upNext != null) {
-                    c.value = upNext.optString("title",
-                            ctx.getString(R.string.pack_transit_none));
-                    String start = upNext.optString("start_text", "");
-                    String leaveBy = upNext.optString("leave_by", "");
-                    c.body = !leaveBy.isEmpty()
-                            ? ctx.getString(R.string.pack_leave_by,
-                                    leaveBy)
-                            : start;
-                    c.age = ageOf(upNext.optString("updated_at", ""));
-                } else {
-                    c.value = ctx.getString(
-                            R.string.pack_transit_none);
-                }
-                break;
-            }
-            case "transit": {
-                JSONObject transit = data.optJSONObject("transit");
-                if (transit != null) {
-                    c.value = transit.optString("summary",
-                            ctx.getString(R.string.pack_transit_none));
-                    String leaveBy = transit.optString("leave_by", "");
-                    c.body = leaveBy.isEmpty() ? ""
-                            : ctx.getString(R.string.pack_leave_by,
-                                    leaveBy);
-                    c.age = ageOf(transit.optString("updated_at", ""));
-                } else {
-                    // Jonathan's call, 2026-11-27: no transit
-                    // section means the designed empty state,
-                    // never the Up Next event under a TRANSIT
-                    // label.
-                    c.value = ctx.getString(
-                            R.string.pack_transit_none);
-                }
-                break;
-            }
-            case "money": {
-                JSONObject money = data.optJSONObject("money");
-                if (money != null) {
-                    c.value = money.optString("summary", "");
-                    c.body = money.optString("detail", "");
-                    c.age = ageOf(money.optString("updated_at", ""));
-                } else {
-                    c.value = ctx.getString(R.string.pack_no_data);
-                }
-                break;
-            }
-            case "people": {
-                JSONObject house = data.optJSONObject("house");
-                if (house != null && house.has("stephany_present")) {
-                    c.value = ctx.getString(
-                            house.optBoolean("stephany_present")
-                                    ? R.string.pack_people_stephany_home
-                                    : R.string.pack_people_stephany_away);
-                } else {
-                    c.value = ctx.getString(
-                            R.string.pack_people_unknown);
-                }
-                break;
-            }
-            default:
-                c.value = model.headline;
-                break;
+        // up_next, and the default for anything unrecognized.
+        String[] ev = PanelLocalData.hasCalendarPermission(ctx)
+                ? PanelLocalData.queryNextEvent(ctx) : null;
+        if (ev != null) {
+            c.value = ev[0];
+            c.body = ev[1]
+                    + (ev[2] != null && !ev[2].isEmpty()
+                            ? " \u00b7 " + ev[2] : "");
+        } else {
+            c.value = ctx.getString(R.string.nothing_upcoming);
         }
         return c;
-    }
-
-    /** Wrap a bare bundle the way PanelWidgetData expects. */
-    private static PanelDataClient.Result wrapResult(JSONObject data) {
-        PanelDataClient.Result r = new PanelDataClient.Result();
-        r.status = PanelDataClient.OK;
-        r.data = data;
-        return r;
-    }
-
-    /** Honest age text for an ISO-8601 UTC timestamp, or "". */
-    static String ageOf(String iso) {
-        Date d = parseIso(iso);
-        if (d == null) return "";
-        long mins = Math.max(0L,
-                (System.currentTimeMillis() - d.getTime()) / 60000L);
-        if (mins < 1) return "just now";
-        if (mins < 60) return mins + " min ago";
-        if (mins < 24 * 60) return (mins / 60) + " h ago";
-        return (mins / (24 * 60)) + " d ago";
-    }
-
-    static Date parseIso(String s) {
-        if (s == null || s.isEmpty()) return null;
-        String[] patterns = {
-                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
-                "yyyy-MM-dd'T'HH:mm:ss'Z'"};
-        for (String p : patterns) {
-            try {
-                SimpleDateFormat f = new SimpleDateFormat(p, Locale.US);
-                f.setTimeZone(TimeZone.getTimeZone("UTC"));
-                return f.parse(s);
-            } catch (Exception ignored) {
-                // try the next pattern
-            }
-        }
-        return null;
     }
 }

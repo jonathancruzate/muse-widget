@@ -40,7 +40,8 @@ final class PackDrift {
                 new ComponentName(ctx, MuseTileWidgetProvider.class));
         Set<String> kinds = new HashSet<>();
         for (int id : ids) {
-            kinds.add(PackPrefs.kindFor(ctx, id, "brief"));
+            kinds.add(PackData.normalizeKind(
+                    PackPrefs.kindFor(ctx, id, "up_next")));
         }
         return kinds;
     }
@@ -51,8 +52,8 @@ final class PackDrift {
         if (counts[0] < 1 || counts[2] < 1 || counts[3] < 1
                 || counts[4] < 1) return false;
         Set<String> kinds = placedTileKinds(ctx);
-        return kinds.contains("brief") && kinds.contains("up_next")
-                && kinds.contains("house") && kinds.contains("clock");
+        return kinds.contains("up_next") && kinds.contains("house")
+                && kinds.contains("media") && kinds.contains("clock");
     }
 
     static String summary(Context ctx) {

@@ -7,7 +7,7 @@ import android.widget.RemoteViews;
 /**
  * Per-mode theming (Pack v5.2.0, design Phase 3): the pack's
  * surfaces follow the house mode. Night (the phone reports
- * Sleep, or the feed's desired mode is night) renders tiles on
+ * Sleep through Device Assistance) renders tiles on
  * the night-dim card with light text, whatever the system
  * theme says; Work renders the rose-tint card; anything else
  * keeps the standard Material You / One UI card. The mode is a
@@ -29,18 +29,7 @@ final class PackThemes {
         if ("day".equals(pin)) return AUTO;
         String gt = PackPrefs.contextHouseMode(ctx);
         if ("Sleep".equalsIgnoreCase(gt)) return NIGHT;
-        org.json.JSONObject data = PackData.cachedData(ctx);
-        if (data != null) {
-            org.json.JSONObject house = data.optJSONObject("house");
-            if (house != null) {
-                String desired = house.optString("desired_mode", "");
-                String mode = house.optString("mode", "");
-                if ("night".equals(desired) || "night".equals(mode)) {
-                    return NIGHT;
-                }
-                if ("work".equals(desired)) return WORK;
-            }
-        }
+        if ("Work".equalsIgnoreCase(gt)) return WORK;
         return AUTO;
     }
 

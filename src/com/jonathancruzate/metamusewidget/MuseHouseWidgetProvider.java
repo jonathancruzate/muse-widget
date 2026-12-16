@@ -5,11 +5,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
 
-import org.json.JSONObject;
-
 /**
- * House Control widget (Pack v5.1.0, design W5): verified
- * house state from the feed on top, four action cells below.
+ * House Control widget (Pack v5.1.0, design W5): house mode
+ * from the Device Assistance context snapshot on top, four
+ * action cells below.
  * Actions run through Device Assistance's authenticated local
  * channel (via PackActionReceiver) and the widget re-renders
  * from the acknowledgement path, never from the tap. The
@@ -29,9 +28,8 @@ public class MuseHouseWidgetProvider extends PackWidgetProvider {
     protected RemoteViews render(Context ctx, int widgetId) {
         RemoteViews views = new RemoteViews(ctx.getPackageName(),
                 R.layout.widget_house);
-        JSONObject data = PackData.cachedData(ctx);
         PackData.TileContent house =
-                PackData.contentFor(ctx, "house", data);
+                PackData.contentFor(ctx, "house");
         views.setTextViewText(R.id.tv_value,
                 house.value == null ? "" : house.value);
         String body = PackPrefs.daPaired(ctx)

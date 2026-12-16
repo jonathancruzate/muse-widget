@@ -4,21 +4,21 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
 
-import org.json.JSONObject;
-
 import java.util.Arrays;
 
 /**
  * The Context Stack card set (Pack v5.0.0, design W3): every
  * instance is exactly 4x2 so one Samsung widget stack can hold
  * them; Samsung owns the stack's rotation and order, the pack
- * owns freshness. Kinds are assigned by instance order (Brief,
- * Transit, Media, House, Up Next) and stored per widget id.
+ * owns freshness. Kinds are assigned by instance order
+ * (Up Next, House, Media, Clock, Sleep) and stored per
+ * widget id. Cards stored with a deleted feed kind are
+ * reassigned on render.
  */
 public class MuseStackWidgetProvider extends PackWidgetProvider {
 
     private static final String[] STACK_KINDS = {
-            "brief", "transit", "media", "house", "up_next"};
+            "up_next", "house", "media", "clock", "sleep"};
 
     @Override
     protected Class<?> providerClass() {
@@ -34,13 +34,12 @@ public class MuseStackWidgetProvider extends PackWidgetProvider {
     @Override
     protected RemoteViews render(Context ctx, int widgetId) {
         String kind = PackPrefs.kindFor(ctx, widgetId, "");
-        if (kind.isEmpty()) {
+        if (kind.isEmpty() || PackData.isDeletedKind(kind)) {
             kind = assignKind(ctx, widgetId);
             PackPrefs.setKind(ctx, widgetId, kind);
         }
-        JSONObject data = PackData.cachedData(ctx);
         PackData.TileContent content =
-                PackData.contentFor(ctx, kind, data);
+                PackData.contentFor(ctx, kind);
         Intent refresh = new Intent(ctx,
                 MuseStackWidgetProvider.class);
         refresh.setAction(ACTION_REFRESH);

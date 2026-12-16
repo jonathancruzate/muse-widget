@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Muse panel widget, COMPACT density (v4.8.0): headline + house
-     line only. RemoteViews-supported view classes ONLY — no plain
+<!-- Muse panel widget, COMPACT density: next event headline
+     and house line, local content only since 2026-12-15. RemoteViews-supported view classes ONLY — no plain
      View, ever (the 4.3.2->4.5.2 render break; build.sh's render
      guard enforces this for every widget layout). Background is
      the One UI 9 focus-block card; on API 31+ the drawable-v31

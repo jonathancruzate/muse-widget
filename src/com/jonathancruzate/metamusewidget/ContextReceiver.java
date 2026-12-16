@@ -29,6 +29,7 @@ public class ContextReceiver extends BroadcastReceiver {
                     MuseHouseWidgetProvider.class);
             PackWidgetProvider.poke(context,
                     MuseOmnibarWidgetProvider.class);
+            MusePanelWidgetProvider.poke(context);
         } else if (DaContract.ACTION_CONTEXT_MEDIA.equals(action)) {
             String text = intent.getStringExtra(DaContract.EXTRA_TEXT);
             if (text != null) {

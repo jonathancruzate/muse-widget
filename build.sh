@@ -35,16 +35,14 @@ echo "== aapt2 link =="
   --manifest AndroidManifest.xml \
   --java build/gen \
   --min-sdk-version 24 --target-sdk-version 35 \
-  --version-code 54 --version-name "5.4.1" \
+  --version-code 55 --version-name "5.4.2" \
   build/res.zip
 
-echo "== panel endpoint: none (v4.9.1) =="
-# v4.9.1 removed build-time endpoint injection entirely. The panel reads
-# its data URL from SharedPreferences at runtime: the user pastes their
-# own endpoint in Customize -> Panel data endpoint, and the app ships
-# with none configured (the panel shows its "not configured" state until
-# then). The no-secrets guard below checks the retired slug VALUE itself
-# against dex + source + resources to prove nothing is baked in.
+echo "== panel data lane: deleted (2026-12-15) =="
+# The panel data lane was retired 2026-11-29 and deleted from the
+# app on 2026-12-15 at Jonathan's order: no endpoint setting, no
+# feed client, no producer. The no-secrets guard below keeps the
+# baked-artifact patterns as a regression check.
 echo "== javac =="
 find src build/gen -name "*.java" > build/sources.txt
 javac -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d build/classes @build/sources.txt
@@ -90,14 +88,14 @@ if "$BT/aapt2" dump resources build/unsigned.apk | grep -q "iv_logo_hit"; then
 fi
 echo "render guard passed"
 
-echo "== no-secrets guard (v4.7.0, LIVE-DATA-LANE-DESIGN §8.7) =="
-# Constraint 1 of the live-data lane: no secrets in the APK, ever.
-# Fail the build if source or the compiled dex contains either
-# Worker secret's VALUE, the MacroDroid webhook URL, or the webhook
-# host pattern. Secret values are read from their 0600 files into
-# shell variables for the comparison only — never printed. Since
-# v4.9.1 there are NO exceptions: the retired panel slug's value is
-# itself one of the checked secrets.
+echo "== no-secrets guard (v4.7.0) =="
+# No secrets in the APK, ever. Fail the build if source or the
+# compiled dex contains either Worker secret's VALUE, the
+# MacroDroid webhook URL, or the webhook host pattern. Secret
+# values are read from their 0600 files into shell variables
+# for the comparison only, never printed. The panel-data
+# artifact patterns below stay as a regression check after
+# the lane's deletion on 2026-12-15.
 DEX="build/dex/classes.dex"
 secret_guard_check() {
   # $1 = literal value (may be empty), $2 = label
@@ -117,9 +115,8 @@ if [ -f "$WEBHOOKS_FILE" ]; then
   WEBHOOK_URL="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["muse"])' "$WEBHOOKS_FILE" 2>/dev/null || true)"
   secret_guard_check "$WEBHOOK_URL" "MacroDroid webhook URL"
 fi
-[ -f keystore/panel-slug.txt ] && secret_guard_check "$(cat keystore/panel-slug.txt)" "retired panel slug value"
 if grep -qa "panel-data" "$DEX" || grep -qa "PanelConfig" "$DEX"; then
-  echo "NO-SECRETS GUARD FAILED: baked panel endpoint artifact in dex"
+  echo "NO-SECRETS GUARD FAILED: deleted panel data lane artifact in dex"
   exit 1
 fi
 if grep -q "trigger.macrodroid.com" "$DEX" || grep -rq "trigger.macrodroid.com" src res; then
@@ -131,8 +128,8 @@ echo "no-secrets guard passed"
 echo "== zipalign + sign =="
 "$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
 "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$PASS" --key-pass "pass:$PASS" \
-  --out Meta-Muse-Widget-5.4.1.apk build/aligned.apk
+  --out Meta-Muse-Widget-5.4.2.apk build/aligned.apk
 
 echo "== verify =="
-"$BT/apksigner" verify --print-certs Meta-Muse-Widget-5.4.1.apk
-ls -lh Meta-Muse-Widget-5.4.1.apk
+"$BT/apksigner" verify --print-certs Meta-Muse-Widget-5.4.2.apk
+ls -lh Meta-Muse-Widget-5.4.2.apk

@@ -18,48 +18,46 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The Muse panel as a home-screen widget (v4.8.0) — Jonathan's
- * ask: the panel on the home screen itself, expanding dynamically
- * up to full screen, styled One UI 9 blended with Material You.
+ * The Muse panel as a home-screen widget (v4.8.0), rendering
+ * local content only since the panel data lane was deleted on
+ * 2026-12-15 at Jonathan's order (the lane itself was retired
+ * 2026-11-29): greeting and date from the clock, Up Next from
+ * the calendar, house mode from the Device Assistance context
+ * snapshot, media and sleep lines where they fit. No
+ * endpoint, no feed, no network fetch.
  *
- * A NEW provider beside the frozen search-bar widget (that
- * provider, its layout, and its widget-info stay byte-identical;
- * nothing here touches them). This widget renders the SAME live
- * data as MusePanelActivity — brief headline + highlights with
- * the v1 exclusions already applied upstream, the decide count
- * as a number only, the house mode with its report age — through
- * {@link PanelDataClient}'s shared fetch+cache path:
+ * A provider beside the frozen search-bar widget (that
+ * provider, its layout, and its widget-info stay
+ * byte-identical; nothing here touches them).
  *
  * <ul>
- *   <li>Every update renders the last-good cache IMMEDIATELY,
- *       then refreshes in the background via {@code goAsync} and
- *       re-renders. The widget never blocks on the network.</li>
- *   <li>Refresh lanes: a self-scheduled alarm chain (v4.8.1 —
- *       every update arms the next refresh ~15 minutes out via
- *       {@code setAndAllowWhileIdle}, so the cadence survives
- *       Doze and does not depend on the system delivering the
- *       period), the 30-minute {@code updatePeriodMillis} floor
- *       as backstop, the in-widget Refresh affordance (a broadcast
- *       back to this provider), and {@link #poke} from
- *       MusePanelActivity after its own fetches.</li>
- *   <li>Size-adaptive: on API 31+ the three density layouts ship
- *       as one responsive RemoteViews (SizeF breakpoints); below
- *       31 the density is picked from the widget options, and
- *       {@code onAppWidgetOptionsChanged} re-picks on resize.</li>
- *   <li>Styling: One UI 9 focus-block cards (18dp) with the app
- *       palette by default; on API 31+ the card fill comes from
- *       the Material You system neutral tones (drawable-v31
- *       variants) and the accent tint resolves from the framework
- *       dynamic accent — the device palette, the way Material You
- *       widgets follow it. Below 31 the app palette is the
- *       fallback.</li>
+ *   <li>Refresh lanes: a self-scheduled alarm chain (every
+ *       update arms the next refresh about 15 minutes out via
+ *       {@code setAndAllowWhileIdle}, so greeting, date, Up
+ *       Next and house age stay honest through Doze), the
+ *       30-minute {@code updatePeriodMillis} floor as
+ *       backstop, the in-widget Refresh affordance (a
+ *       broadcast back to this provider), and {@link #poke}
+ *       from Device Assistance context broadcasts.</li>
+ *   <li>Size-adaptive: on API 31+ the three density layouts
+ *       ship as one responsive RemoteViews (SizeF
+ *       breakpoints); below 31 the density is picked from the
+ *       widget options, and {@code onAppWidgetOptionsChanged}
+ *       re-picks on resize.</li>
+ *   <li>Styling: One UI focus-block cards with the app palette
+ *       by default; on API 31+ the card fill comes from the
+ *       Material You system neutral tones (drawable-v31
+ *       variants) and the accent tint resolves from the
+ *       framework dynamic accent. Below 31 the app palette is
+ *       the fallback.</li>
  * </ul>
  *
- * Layout law (the render-guard rule): these layouts contain ONLY
- * RemoteViews-supported view classes — no plain View, ever.
- * Tapping anywhere opens MusePanelActivity; Up next appears
- * only when the calendar permission is already granted (a widget
- * cannot ask, so it degrades silently without it).
+ * Layout law (the render-guard rule): these layouts contain
+ * ONLY RemoteViews-supported view classes, no plain View,
+ * ever. Tapping anywhere opens MusePanelActivity; Up Next
+ * appears only when the calendar permission is already
+ * granted (a widget cannot ask, so it degrades silently
+ * without it).
  */
 public class MusePanelWidgetProvider extends AppWidgetProvider {
 
@@ -67,12 +65,6 @@ public class MusePanelWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_REFRESH =
             "com.jonathancruzate.metamusewidget.action.PANEL_WIDGET_REFRESH";
 
-    // Self-scheduled refresh chain (v4.8.1): the interval the
-    // alarm chain re-arms at, and its PendingIntent request code.
-    // 15 minutes keeps the house age / greeting / Up Next honest
-    // without busy-polling; setAndAllowWhileIdle is inexact, so
-    // Doze may stretch it — the 30-minute updatePeriodMillis in
-    // widget_info_panel remains as the platform backstop.
     private static final long REFRESH_INTERVAL_MS = 15L * 60L * 1000L;
     private static final int REQUEST_REFRESH_ALARM = 6000;
 
@@ -80,25 +72,14 @@ public class MusePanelWidgetProvider extends AppWidgetProvider {
     private static final int DENSITY_MEDIUM = 1;
     private static final int DENSITY_FULL = 2;
 
-    // SizeF breakpoints for the responsive (API 31+) RemoteViews:
-    // the host picks the largest breakpoint that fits the widget.
     private static final SizeF BP_MEDIUM = new SizeF(170, 120);
     private static final SizeF BP_FULL = new SizeF(250, 240);
 
-    private static final int[] ROW_IDS = {
-            R.id.row_hl1, R.id.row_hl2, R.id.row_hl3, R.id.row_hl4, R.id.row_hl5};
-    private static final int[] TITLE_IDS = {
-            R.id.tv_hl1_title, R.id.tv_hl2_title, R.id.tv_hl3_title,
-            R.id.tv_hl4_title, R.id.tv_hl5_title};
-    private static final int[] DETAIL_IDS = {
-            R.id.tv_hl1_detail, R.id.tv_hl2_detail, R.id.tv_hl3_detail,
-            R.id.tv_hl4_detail, R.id.tv_hl5_detail};
-
     /**
-     * Ask for a widget refresh after the panel activity fetched
-     * fresh data (the fetch already refreshed the shared cache).
-     * Rides the standard APPWIDGET_UPDATE broadcast so the render
-     * + background-fetch path stays the single one.
+     * Ask for a widget refresh, for example after a Device
+     * Assistance house-mode context broadcast. Rides the
+     * standard APPWIDGET_UPDATE broadcast so rendering stays
+     * on the single path.
      */
     public static void poke(Context ctx) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
@@ -123,11 +104,10 @@ public class MusePanelWidgetProvider extends AppWidgetProvider {
     }
 
     /**
-     * Arm the next self-scheduled refresh (v4.8.1). Every update
-     * path funnels through onUpdate (the system period, the alarm
-     * chain itself, poke, the Refresh affordance), so arming here
-     * keeps the chain alive; re-arming with the same PendingIntent
-     * replaces the previous alarm rather than stacking a new one.
+     * Arm the next self-scheduled refresh. Every update path
+     * funnels through onUpdate, so arming here keeps the chain
+     * alive; re-arming with the same PendingIntent replaces
+     * the previous alarm rather than stacking a new one.
      */
     private static void scheduleNextRefresh(Context ctx) {
         AlarmManager alarms =
@@ -135,10 +115,12 @@ public class MusePanelWidgetProvider extends AppWidgetProvider {
         if (alarms == null) return;
         Intent intent = new Intent(ctx, MusePanelWidgetProvider.class);
         intent.setAction(ACTION_REFRESH);
-        PendingIntent pi = PendingIntent.getBroadcast(ctx, REQUEST_REFRESH_ALARM,
-                intent, PendingIntent.FLAG_UPDATE_CURRENT
+        PendingIntent pi = PendingIntent.getBroadcast(ctx,
+                REQUEST_REFRESH_ALARM, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT
                         | PendingIntent.FLAG_IMMUTABLE);
-        alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,
+        alarms.setAndAllowWhileIdle(
+                AlarmManager.ELAPSED_REALTIME_WAKEUP,
                 SystemClock.elapsedRealtime() + REFRESH_INTERVAL_MS, pi);
     }
 
@@ -149,8 +131,9 @@ public class MusePanelWidgetProvider extends AppWidgetProvider {
         if (alarms == null) return;
         Intent intent = new Intent(ctx, MusePanelWidgetProvider.class);
         intent.setAction(ACTION_REFRESH);
-        PendingIntent pi = PendingIntent.getBroadcast(ctx, REQUEST_REFRESH_ALARM,
-                intent, PendingIntent.FLAG_UPDATE_CURRENT
+        PendingIntent pi = PendingIntent.getBroadcast(ctx,
+                REQUEST_REFRESH_ALARM, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT
                         | PendingIntent.FLAG_IMMUTABLE);
         alarms.cancel(pi);
     }
@@ -166,75 +149,37 @@ public class MusePanelWidgetProvider extends AppWidgetProvider {
     }
 
     @Override
-    public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
+    public void onUpdate(Context context, AppWidgetManager manager,
+                         int[] appWidgetIds) {
+        PanelLocalData.cleanupLegacyLaneState(context);
         scheduleNextRefresh(context);
         for (int id : appWidgetIds) {
-            render(context, manager, id, cachedResult(context));
+            render(context, manager, id);
         }
-        refreshAsync(context, manager, appWidgetIds);
     }
 
     @Override
-    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager,
-                                          int appWidgetId, Bundle newOptions) {
-        // A resize may cross a density breakpoint: re-render this
-        // widget from cache at its new size right away (on API 31+
-        // the responsive map re-picks by itself; below 31 this is
-        // the density switch), then refresh in the background.
+    public void onAppWidgetOptionsChanged(Context context,
+                                          AppWidgetManager manager,
+                                          int appWidgetId,
+                                          Bundle newOptions) {
         scheduleNextRefresh(context);
-        render(context, manager, appWidgetId, cachedResult(context));
-        refreshAsync(context, manager, new int[]{appWidgetId});
-    }
-
-    /** The last-good cache as a render input, or the bare state lines. */
-    private PanelDataClient.Result cachedResult(Context ctx) {
-        PanelDataClient.Result cached = PanelDataClient.loadCache(ctx);
-        if (cached != null) return cached;
-        PanelDataClient.Result r = new PanelDataClient.Result();
-        r.status = PanelDataClient.isConfigured(ctx)
-                ? PanelDataClient.FAILED : PanelDataClient.NOT_CONFIGURED;
-        return r;
-    }
-
-    /**
-     * Background refresh via goAsync: fetch through the shared
-     * client (which also updates the cache), then re-render each
-     * widget with the attempt's own result — so a rotated link or
-     * a failure shows its state instead of silently aging.
-     */
-    private void refreshAsync(final Context context, final AppWidgetManager manager,
-                              final int[] appWidgetIds) {
-        if (!PanelDataClient.isConfigured(context) || appWidgetIds.length == 0) return;
-        final PendingResult pending = goAsync();
-        final Context appCtx = context.getApplicationContext();
-        new Thread(new Runnable() {
-            @Override public void run() {
-                try {
-                    PanelDataClient.Result r = PanelDataClient.fetch(appCtx);
-                    for (int id : appWidgetIds) {
-                        render(appCtx, manager, id, r);
-                    }
-                } finally {
-                    pending.finish();
-                }
-            }
-        }).start();
+        render(context, manager, appWidgetId);
     }
 
     // ---- Rendering ----
 
-    private void render(Context ctx, AppWidgetManager manager, int id,
-                        PanelDataClient.Result result) {
-        PanelWidgetData.Model model = PanelWidgetData.fromResult(ctx, result);
+    private void render(Context ctx, AppWidgetManager manager, int id) {
         RemoteViews views;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             Map<SizeF, RemoteViews> bySize = new HashMap<>();
-            bySize.put(new SizeF(0, 0), buildViews(ctx, DENSITY_COMPACT, model, id));
-            bySize.put(BP_MEDIUM, buildViews(ctx, DENSITY_MEDIUM, model, id));
-            bySize.put(BP_FULL, buildViews(ctx, DENSITY_FULL, model, id));
+            bySize.put(new SizeF(0, 0),
+                    buildViews(ctx, DENSITY_COMPACT, id));
+            bySize.put(BP_MEDIUM, buildViews(ctx, DENSITY_MEDIUM, id));
+            bySize.put(BP_FULL, buildViews(ctx, DENSITY_FULL, id));
             views = new RemoteViews(bySize);
         } else {
-            views = buildViews(ctx, densityForOptions(manager, id), model, id);
+            views = buildViews(ctx, densityForOptions(manager, id), id);
         }
         manager.updateAppWidget(id, views);
     }
@@ -243,21 +188,27 @@ public class MusePanelWidgetProvider extends AppWidgetProvider {
     private int densityForOptions(AppWidgetManager manager, int id) {
         Bundle opts = manager.getAppWidgetOptions(id);
         int w = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0);
-        if (w <= 0) w = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+        if (w <= 0) {
+            w = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+        }
         int h = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
-        if (h <= 0) h = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
-        if (w >= BP_FULL.getWidth() && h >= BP_FULL.getHeight()) return DENSITY_FULL;
+        if (h <= 0) {
+            h = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+        }
+        if (w >= BP_FULL.getWidth() && h >= BP_FULL.getHeight()) {
+            return DENSITY_FULL;
+        }
         if (h >= BP_MEDIUM.getHeight()) return DENSITY_MEDIUM;
         return DENSITY_COMPACT;
     }
 
-    private RemoteViews buildViews(Context ctx, int density,
-                                   PanelWidgetData.Model model, int id) {
-        int layout = density == DENSITY_FULL ? R.layout.widget_panel_full
-                : density == DENSITY_MEDIUM ? R.layout.widget_panel_medium
-                : R.layout.widget_panel_compact;
+    private RemoteViews buildViews(Context ctx, int density, int id) {
+        int layout = density == DENSITY_FULL
+                ? R.layout.widget_panel_full
+                : density == DENSITY_MEDIUM
+                        ? R.layout.widget_panel_medium
+                        : R.layout.widget_panel_compact;
         RemoteViews views = new RemoteViews(ctx.getPackageName(), layout);
-        int accent = accentColor(ctx);
 
         // The whole widget opens the panel.
         Intent open = new Intent(ctx, MusePanelActivity.class);
@@ -267,29 +218,20 @@ public class MusePanelWidgetProvider extends AppWidgetProvider {
                         PendingIntent.FLAG_UPDATE_CURRENT
                                 | PendingIntent.FLAG_IMMUTABLE));
 
-        views.setTextViewText(R.id.tv_headline, model.headline);
+        String[] event = PanelLocalData.hasCalendarPermission(ctx)
+                ? PanelLocalData.queryNextEvent(ctx) : null;
+        String headline = event != null ? event[0]
+                : PanelLocalData.greetingText(ctx);
+        views.setTextViewText(R.id.tv_headline, headline);
 
         if (density == DENSITY_COMPACT) {
-            views.setTextViewText(R.id.tv_house, houseOneLine(model));
+            views.setTextViewText(R.id.tv_house,
+                    PanelLocalData.houseOneLine(ctx));
             return views;
         }
 
-        // Medium + full share the brief block.
-        setTextOrGone(views, R.id.tv_status, model.statusLine);
-        int cap = density == DENSITY_FULL ? 5 : 3;
-        for (int i = 0; i < cap; i++) {
-            if (i < model.highlights.size()) {
-                String[] h = model.highlights.get(i);
-                views.setViewVisibility(ROW_IDS[i], View.VISIBLE);
-                views.setTextViewText(TITLE_IDS[i], h[0]);
-                setTextOrGone(views, DETAIL_IDS[i], h[1]);
-            } else {
-                views.setViewVisibility(ROW_IDS[i], View.GONE);
-            }
-        }
-        setTextOrGone(views, R.id.tv_decide, model.decideText);
-
-        // The Refresh affordance: a broadcast back to this provider.
+        // Medium + full share the date line and Refresh.
+        views.setTextViewText(R.id.tv_status, PanelLocalData.dateText());
         Intent refresh = new Intent(ctx, MusePanelWidgetProvider.class);
         refresh.setAction(ACTION_REFRESH);
         views.setOnClickPendingIntent(R.id.tv_refresh,
@@ -300,46 +242,48 @@ public class MusePanelWidgetProvider extends AppWidgetProvider {
                 ctx.getColor(R.color.muse_updated));
 
         if (density == DENSITY_MEDIUM) {
-            views.setTextViewText(R.id.tv_house, houseOneLine(model));
+            setTextOrGone(views, R.id.tv_upnext_sub,
+                    eventSub(event));
+            views.setTextViewText(R.id.tv_house,
+                    PanelLocalData.houseOneLine(ctx));
             return views;
         }
 
-        // Full: greeting + date header, house block, Up next.
-        views.setTextViewText(R.id.tv_greeting, PanelWidgetData.greetingText(ctx));
-        views.setTextViewText(R.id.tv_date, PanelWidgetData.dateText());
-        views.setInt(R.id.iv_logo, "setColorFilter", accent);
-        views.setTextViewText(R.id.tv_house_title, model.houseTitle);
-        setTextOrGone(views, R.id.tv_house_sub, model.houseSub);
-        if (!PanelWidgetData.hasCalendarPermission(ctx)) {
-            // A widget cannot ask for the permission; the section
-            // degrades silently (the panel owns the ask).
+        // Full: greeting + date header, house block, Up Next.
+        views.setTextViewText(R.id.tv_greeting,
+                PanelLocalData.greetingText(ctx));
+        views.setTextViewText(R.id.tv_date, PanelLocalData.dateText());
+        views.setInt(R.id.iv_logo, "setColorFilter", accentColor(ctx));
+        views.setTextViewText(R.id.tv_house_title,
+                PanelLocalData.houseTitle(ctx));
+        if (!PanelLocalData.hasCalendarPermission(ctx)) {
             views.setViewVisibility(R.id.block_upnext, View.GONE);
         } else {
             views.setViewVisibility(R.id.block_upnext, View.VISIBLE);
-            String[] event = PanelWidgetData.queryNextEvent(ctx);
             if (event == null) {
                 views.setTextViewText(R.id.tv_upnext_title,
                         ctx.getString(R.string.nothing_upcoming));
                 views.setViewVisibility(R.id.tv_upnext_sub, View.GONE);
             } else {
                 views.setTextViewText(R.id.tv_upnext_title, event[0]);
-                String sub = event[1];
-                if (event[2] != null && !event[2].isEmpty()) {
-                    sub = sub + " · " + event[2];
-                }
-                setTextOrGone(views, R.id.tv_upnext_sub, sub);
+                setTextOrGone(views, R.id.tv_upnext_sub,
+                        eventSub(event));
             }
         }
         return views;
     }
 
-    /** Compact/medium house slot: title + age on one ellipsized line. */
-    private String houseOneLine(PanelWidgetData.Model model) {
-        if (model.houseSub == null || model.houseSub.isEmpty()) return model.houseTitle;
-        return model.houseTitle + " · " + model.houseSub;
+    private String eventSub(String[] event) {
+        if (event == null) return null;
+        String sub = event[1];
+        if (event[2] != null && !event[2].isEmpty()) {
+            sub = sub + " \u00b7 " + event[2];
+        }
+        return sub;
     }
 
-    private void setTextOrGone(RemoteViews views, int viewId, String text) {
+    private void setTextOrGone(RemoteViews views, int viewId,
+                               String text) {
         if (text == null || text.isEmpty()) {
             views.setViewVisibility(viewId, View.GONE);
         } else {
@@ -349,10 +293,9 @@ public class MusePanelWidgetProvider extends AppWidgetProvider {
     }
 
     /**
-     * The accent for the refresh affordance and the logo tint:
-     * the framework's Material You dynamic accent on API 31+
-     * (resolved by name so the lookup itself is API-guarded),
-     * the app's spec primary below 31.
+     * The accent for the logo tint: the framework's Material
+     * You dynamic accent on API 31+, the app's spec primary
+     * below 31.
      */
     private int accentColor(Context ctx) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

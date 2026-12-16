@@ -8,17 +8,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import org.json.JSONObject;
-
 /**
- * The Muse house surface (Pack v5.0.0): verified house state
- * from the feed (desired versus actual, with its report age,
- * straight from PanelWidgetData's house shaping) and the
- * Device Assistance action row. Actions execute through the
+ * The Muse house surface (Pack v5.0.0): house mode from the
+ * Device Assistance context snapshot and the Device
+ * Assistance action row. Actions execute through the
  * authenticated local channel and report from its
- * acknowledgement. Mode requests are NOT made here: desired
- * state is owned by the mode-sync lane, and this surface says
- * so rather than pretending a button wrote it.
+ * acknowledgement. Mode requests are NOT made here.
  */
 public class HouseActivity extends Activity {
 
@@ -106,13 +101,12 @@ public class HouseActivity extends Activity {
         Intent i = new Intent(this, PackActionReceiver.class);
         i.setAction(broadcastAction);
         sendBroadcast(i);
-        statusView.setText(R.string.panel_refreshing);
+        statusView.setText(R.string.panel_refresh);
     }
 
     private void refresh() {
-        JSONObject data = PackData.cachedData(this);
         PackData.TileContent house =
-                PackData.contentFor(this, "house", data);
+                PackData.contentFor(this, "house");
         stateView.setText(house.value);
         statusView.setText(house.body == null ? "" : house.body);
     }

@@ -15,10 +15,6 @@
     <!-- Wallpaper read for the glass pill (file lane, older APIs). -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
-    <!-- Muse Launcher Pack v5.1.0: the leave-by Live Update
-         feeder posts one ongoing notification; the grant itself
-         is the user's, asked by the system, never assumed. -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Muse Launcher Pack v5.2.0 (design D4): the Sleep tile
          reads last night's sleep summary on device only. The
          grant lives in the Health Connect app and stays the

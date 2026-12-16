@@ -10,7 +10,6 @@ import android.provider.Settings;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.RadioGroup;
 import android.widget.SeekBar;
@@ -46,7 +45,6 @@ public class WidgetCustomizeActivity extends Activity {
     private ImageView previewShortcut;
     private TextView previewHint;
     private TextView shortcutValue;
-    private TextView panelEndpointState;
     private TextView voiceA11yState;
     private View voiceA11yButton;
     private android.widget.LinearLayout panelShortcutsContainer;
@@ -188,18 +186,6 @@ public class WidgetCustomizeActivity extends Activity {
                 startActivity(new Intent(WidgetCustomizeActivity.this, PickerActivity.class));
             }
         });
-        panelEndpointState = findViewById(R.id.panel_endpoint_state);
-        findViewById(R.id.panel_endpoint_set_button).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { showPanelEndpointDialog(); }
-        });
-        findViewById(R.id.panel_endpoint_clear_button).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                WidgetPrefs.clearPanelEndpoint(WidgetCustomizeActivity.this);
-                updatePanelEndpointState();
-                MusePanelWidgetProvider.poke(WidgetCustomizeActivity.this);
-            }
-        });
-        updatePanelEndpointState();
         panelShortcutsContainer = findViewById(R.id.panel_shortcuts_container);
         panelShortcutAddButton = findViewById(R.id.panel_shortcut_add_button);
         panelShortcutAddButton.setOnClickListener(new View.OnClickListener() {
@@ -279,23 +265,6 @@ public class WidgetCustomizeActivity extends Activity {
         }
     }
 
-    /**
-     * The panel endpoint row shows only the configured STATE —
-     * "Configured · <host>" or the not-set line. The full URL is
-     * never rendered back onto the screen after it is saved.
-     */
-    private void updatePanelEndpointState() {
-        if (panelEndpointState == null) return;
-        String url = WidgetPrefs.panelEndpoint(this);
-        if (url.isEmpty()) {
-            panelEndpointState.setText(R.string.panel_endpoint_not_set);
-            return;
-        }
-        String host = android.net.Uri.parse(url).getHost();
-        panelEndpointState.setText(host != null && !host.isEmpty()
-                ? "Configured \u00b7 " + host : "Configured");
-    }
-
     @Override
     protected void onResume() {
         super.onResume();
@@ -349,40 +318,6 @@ public class WidgetCustomizeActivity extends Activity {
         } catch (Exception e) {
             return false;
         }
-    }
-
-    /** The ONLY configuration path for the panel endpoint: paste
-     *  the full URL, save, done. Nothing ships pre-configured. */
-    private void showPanelEndpointDialog() {
-        final EditText input = new EditText(this);
-        input.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_URI
-                | android.text.InputType.TYPE_CLASS_TEXT);
-        input.setHint(R.string.panel_endpoint_hint);
-        input.setSingleLine(false);
-        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
-        input.setPadding(pad, pad / 2, pad, pad / 2);
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.panel_endpoint_section)
-                .setMessage(R.string.panel_endpoint_dialog_msg)
-                .setView(input)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.save,
-                        new DialogInterface.OnClickListener() {
-                            @Override public void onClick(DialogInterface d, int which) {
-                                String url = input.getText().toString().trim();
-                                if (url.startsWith("http://") || url.startsWith("https://")) {
-                                    WidgetPrefs.setPanelEndpoint(
-                                            WidgetCustomizeActivity.this, url);
-                                    updatePanelEndpointState();
-                                    // Light the panel + its widgets up now.
-                                    MusePanelWidgetProvider.poke(
-                                            WidgetCustomizeActivity.this);
-                                }
-                            }
-                        })
-                .create();
-        dialog.show();
-        toBottom(dialog);
     }
 
     private void showShortcutDialog() {

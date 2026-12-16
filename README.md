@@ -2,7 +2,22 @@
 
 Home-screen widget and **Muse companion layer** for **Muse from Meta**
 (`com.facebook.aura`) on Samsung Galaxy devices, running on stock
-One UI Home. Current release: **v5.4.1, Muse Launcher Pack** (Dec 15, 2026).
+One UI Home. Current release: **v5.4.2, Muse Launcher Pack** (Dec 15, 2026).
+
+## v5.4.2 (2026-12-15): retired panel data lane deleted
+
+The panel data lane (a user-pasted endpoint serving brief and
+house JSON) was retired on 2026-11-29. v5.4.2 deletes the dead
+lane from the app instead of leaving Panel showing "No panel
+endpoint set": no endpoint setting, no feed client or cache, no
+producer script, and none of the purely feed-driven tile kinds
+(brief, decide, transit, money, people). Panel, the panel
+widget, and the surviving tiles (Up Next, House, Media, Voice,
+Clock, Sleep, Launcher setup) read on-device sources only:
+calendar, Device Assistance context snapshots, Health Connect,
+pairing state, and the clock. Stored tiles carrying a deleted
+kind remap to Up Next on render. v5.4.2 (code 55), APK SHA-256
+`31de8ca2d5b6c65b5cc81988707be3d3c03207fd1bd1c21e86a4018f4f8d76ca`.
 
 ## v5.4.1 (2026-12-15): Muse Panel merged back into Launcher Pack
 

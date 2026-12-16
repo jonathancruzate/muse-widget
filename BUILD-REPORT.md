@@ -1674,3 +1674,60 @@ The standalone source is archived at
 ~/workspace/archive/retired-apps/muse-panel-1.0.0-retired-2026-12-15
 (private, keystore never committed). Panel lives inside Launcher
 Pack from here on. Do not rebuild or reinstall the standalone app.
+
+## v5.4.2 (code 55) - 2026-12-15: retired panel data lane deleted
+
+Jonathan's order Dec 15, 2026 at 9:50 PM ET, replying to the
+merge report note that Panel showed "No panel endpoint set"
+for the lane retired Nov 29, 2026: delete it instead of
+leaving it dead.
+
+Deleted from the living app and repo: PanelDataClient (endpoint
+fetch and panel-cache.json), PanelWidgetData feed shaping
+(local greeting, date, calendar, and house helpers moved to
+PanelLocalData), LiveUpdateFeeder and the POST_NOTIFICATIONS
+permission, the Panel data endpoint setting in Customize and
+WidgetPrefs, the setup wizard endpoint row, the Muse today
+brief card in MusePanelActivity, the purely feed-driven tile
+kinds brief, decide, transit, money, and people (picker,
+labels, stack kinds, PackDrift spec), tools/panel-brief-push.py
+and its backup, refs/LIVE-DATA-LANE-DESIGN.md, and the retired
+slug file in keystore/. The no-secrets guard keeps its
+panel-data and PanelConfig dex patterns as a regression check;
+the slug-value check went with the slug file.
+
+What remains is local: Panel (greeting, date, Up Next from the
+calendar, Ask Muse, Home controls with house mode from the
+Device Assistance context snapshot), the panel widget in three
+densities rendering the same local content, and tiles Up Next,
+House, Media, Voice, Clock, Sleep, and Launcher setup. House
+mode comes from the Device Assistance context snapshot
+everywhere; desired-versus-actual and the leave-by Live Update
+had no local source and are gone. Stored tiles carrying a
+deleted kind remap to Up Next on render; stack cards reassign
+from the local kind set. PanelLocalData.cleanupLegacyLaneState
+removes the orphaned cache file, endpoint preference, and any
+posted leave-by notification on first run; remove that stub in
+a later version.
+
+Render guard and no-secrets guard passed. APK
+Meta-Muse-Widget-5.4.2.apk, SHA-256
+31de8ca2d5b6c65b5cc81988707be3d3c03207fd1bd1c21e86a4018f4f8d76ca.
+Signer unchanged.
+
+Device verification Dec 15, 2026 evening: Duo first, with debug
+mode armed before wake, turned off at closeout, and display OFF
+verified after a final re-sleep. The APK hash was verified again
+on the PC before install. Duo, Fold8, and S24+ each installed
+5.4.2 in place and read back versionName 5.4.2, versionCode 55.
+Panel rendered the greeting, date, Up Next, Ask Muse, Home
+controls, SmartThings, and Google Home on all three devices,
+with zero endpoint or brief text in the accessibility dumps.
+Customize was scrolled top to bottom on all three and contained
+zero endpoint text. All seven widget providers and both QS tile
+services were present in dumpsys on all three devices, and the
+standalone Panel package remained absent on all three. On Fold8,
+the VM adb helper endpoint did not answer after its cycle, so the
+install used the live PC wireless adb lane instead; Muse was
+restored to the front afterward, and temporary dumps that had
+captured chat text were deleted from the PC and phone.

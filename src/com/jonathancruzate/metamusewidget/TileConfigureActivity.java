@@ -15,23 +15,19 @@ import java.util.List;
 /**
  * Tile kind picker (Pack v5.0.0): the configure activity for
  * MuseTileWidgetProvider. One provider, per-instance kind,
- * stored in PackPrefs under the widget id. The kind list grows
- * by version: v5.0.0 ships the eight v1 kinds; Money and People
- * arrive in v5.1.0, Sleep and Launcher setup in v5.2.0 (current).
+ * stored in PackPrefs under the widget id. The purely
+ * feed-driven kinds (brief, decide, transit, money, people)
+ * were deleted with the panel data lane on 2026-12-15;
+ * every kind below reads an on-device source.
  */
 public class TileConfigureActivity extends Activity {
 
     static final String[][] KINDS_V1 = {
-            {"brief", "pack_kind_pick_brief"},
             {"up_next", "pack_kind_pick_up_next"},
             {"house", "pack_kind_pick_house"},
-            {"transit", "pack_kind_pick_transit"},
             {"media", "pack_kind_pick_media"},
             {"voice", "pack_kind_pick_voice"},
-            {"decide", "pack_kind_pick_decide"},
             {"clock", "pack_kind_pick_clock"},
-            {"money", "pack_kind_pick_money"},
-            {"people", "pack_kind_pick_people"},
             {"sleep", "pack_kind_pick_sleep"},
             {"setup", "pack_kind_pick_setup"},
     };

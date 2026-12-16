@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Muse panel widget, FULL density (v4.8.0): the whole panel on
-     the home screen — greeting + date, headline, brief meta, up to
-     5 highlights, the decide counter, the house block, Up next,
-     and a Refresh affordance. RemoteViews-supported view classes
-     ONLY (see widget_panel_compact); dividers are spacing, never
-     a plain View. -->
+<!-- Muse panel widget, FULL density: greeting and date, next
+     event headline, house block, Up Next, and a Refresh
+     affordance. Local content only since the panel data lane
+     deletion, 2026-12-15. RemoteViews-supported view classes
+     ONLY (see widget_panel_compact); dividers are spacing,
+     never a plain View. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/panel_root"
     android:layout_width="match_parent"
@@ -70,146 +70,6 @@
         android:textColor="@color/secondary"
         android:textSize="13sp" />
 
-    <LinearLayout
-        android:id="@+id/row_hl1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tv_hl1_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/foreground"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tv_hl1_detail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/secondary"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/row_hl2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tv_hl2_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/foreground"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tv_hl2_detail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/secondary"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/row_hl3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tv_hl3_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/foreground"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tv_hl3_detail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/secondary"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/row_hl4"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tv_hl4_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/foreground"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tv_hl4_detail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/secondary"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/row_hl5"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tv_hl5_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/foreground"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tv_hl5_detail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/secondary"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/tv_decide"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:textColor="@color/secondary"
-        android:textSize="13sp" />
-
     <TextView
         android:id="@+id/tv_house_title"
         android:layout_width="match_parent"
@@ -219,16 +79,6 @@
         android:singleLine="true"
         android:textColor="@color/foreground"
         android:textSize="14sp" />
-
-    <TextView
-        android:id="@+id/tv_house_sub"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:textColor="@color/secondary"
-        android:textSize="13sp" />
 
     <LinearLayout
         android:id="@+id/block_upnext"

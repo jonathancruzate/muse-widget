@@ -47,12 +47,6 @@ public class SetupWizardActivity extends Activity {
         intro.setText(R.string.pack_wizard_intro);
         root.addView(intro);
 
-        // Panel endpoint
-        boolean endpoint = PanelDataClient.isConfigured(this);
-        root.addView(row(getString(R.string.pack_wizard_endpoint),
-                getString(endpoint
-                        ? R.string.pack_wizard_endpoint_ok
-                        : R.string.pack_wizard_endpoint_missing)));
         Button settingsBtn = new Button(this);
         settingsBtn.setText(R.string.pack_wizard_open_settings);
         settingsBtn.setOnClickListener(

@@ -8,22 +8,20 @@ import android.os.Bundle;
 import android.provider.CalendarContract;
 import android.widget.RemoteViews;
 
-import org.json.JSONObject;
-
 /**
  * The Muse tile framework (Pack v5.0.0, design W2): ONE
  * provider, many kinds. The kind is chosen per instance in the
  * configure activity and stored per appWidgetId in PackPrefs,
- * so one picker entry yields Brief, Up Next, House, Transit,
- * Media, Voice, Decide and Clock tiles (Money, People and Sleep
- * kinds join in v5.1.0 and v5.2.0 through PackData).
+ * so one picker entry yields Up Next, House, Media, Voice,
+ * Clock, Sleep and Launcher setup tiles, all reading
+ * on-device sources through PackData. The purely feed-driven
+ * kinds were deleted with the panel data lane on 2026-12-15.
  */
 public class MuseTileWidgetProvider extends PackWidgetProvider {
 
     static final String[] KINDS = {
-            "brief", "up_next", "house", "transit", "media",
-            "voice", "decide", "clock", "money", "people",
-            "sleep", "setup"};
+            "up_next", "house", "media", "voice",
+            "clock", "sleep", "setup"};
 
     @Override
     protected Class<?> providerClass() {
@@ -38,10 +36,11 @@ public class MuseTileWidgetProvider extends PackWidgetProvider {
 
     @Override
     protected RemoteViews render(Context ctx, int widgetId) {
-        String kind = PackPrefs.kindFor(ctx, widgetId, "brief");
-        JSONObject data = PackData.cachedData(ctx);
+        String kind = PackData.normalizeKind(
+                PackPrefs.kindFor(ctx, widgetId, "up_next"));
+        PackPrefs.setKind(ctx, widgetId, kind);
         PackData.TileContent content =
-                PackData.contentFor(ctx, kind, data);
+                PackData.contentFor(ctx, kind);
         int layout = layoutFor(ctx, widgetId);
         Intent refresh = new Intent(ctx,
                 MuseTileWidgetProvider.class);
@@ -86,13 +85,6 @@ public class MuseTileWidgetProvider extends PackWidgetProvider {
                         .appendPath("time")
                         .appendPath(String.valueOf(now)).build();
                 i = new Intent(Intent.ACTION_VIEW, uri);
-                break;
-            }
-            case "transit": {
-                i = ctx.getPackageManager().getLaunchIntentForPackage(
-                        "com.google.android.apps.maps");
-                if (i == null) i = new Intent(ctx,
-                        MusePanelActivity.class);
                 break;
             }
             case "media": {

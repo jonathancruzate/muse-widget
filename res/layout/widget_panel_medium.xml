@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Muse panel widget, MEDIUM density (v4.8.0): headline, brief
-     meta, up to 3 highlights, the decide counter, and a bottom row
-     with the house line + a Refresh affordance. RemoteViews-
+<!-- Muse panel widget, MEDIUM density: next event headline,
+     date, event detail, and a bottom row with the house line
+     and a Refresh affordance. Local content only since the
+     panel data lane deletion, 2026-12-15. RemoteViews-
      supported view classes ONLY (see widget_panel_compact). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/panel_root"
@@ -32,86 +33,8 @@
         android:textColor="@color/secondary"
         android:textSize="13sp" />
 
-    <LinearLayout
-        android:id="@+id/row_hl1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tv_hl1_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/foreground"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tv_hl1_detail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/secondary"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/row_hl2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tv_hl2_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/foreground"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tv_hl2_detail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/secondary"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/row_hl3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tv_hl3_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/foreground"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tv_hl3_detail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/secondary"
-            android:textSize="13sp" />
-    </LinearLayout>
-
     <TextView
-        android:id="@+id/tv_decide"
+        android:id="@+id/tv_upnext_sub"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
