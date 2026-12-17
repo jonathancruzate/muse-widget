@@ -43,6 +43,8 @@ public class SetupWizardActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(48, 48, 48, 48);
         scroll.addView(root);
+        root.addView(SuiteHeader.build(this,
+                getString(R.string.pack_wizard_title), null));
         TextView intro = new TextView(this);
         intro.setText(R.string.pack_wizard_intro);
         root.addView(intro);

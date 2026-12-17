@@ -58,6 +58,8 @@ public class MuseGridActivity extends Activity {
         setTitle(R.string.pack_grid_title);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
+        root.addView(SuiteHeader.build(this,
+                getString(R.string.pack_grid_title), null));
         EditText filter = new EditText(this);
         filter.setHint(R.string.pack_grid_search_hint);
         filter.setSingleLine(true);

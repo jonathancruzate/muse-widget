@@ -27,6 +27,8 @@ public class HouseActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(48, 48, 48, 48);
+        root.addView(SuiteHeader.build(this,
+                getString(R.string.pack_kind_pick_house), null));
         stateView = new TextView(this);
         stateView.setTextSize(20);
         root.addView(stateView);

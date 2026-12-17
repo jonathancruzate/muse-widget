@@ -35,7 +35,7 @@ echo "== aapt2 link =="
   --manifest AndroidManifest.xml \
   --java build/gen \
   --min-sdk-version 24 --target-sdk-version 35 \
-  --version-code 55 --version-name "5.4.2" \
+  --version-code 56 --version-name "5.4.3" \
   build/res.zip
 
 echo "== panel data lane: deleted (2026-12-15) =="
@@ -128,8 +128,8 @@ echo "no-secrets guard passed"
 echo "== zipalign + sign =="
 "$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
 "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$PASS" --key-pass "pass:$PASS" \
-  --out Meta-Muse-Widget-5.4.2.apk build/aligned.apk
+  --out Meta-Muse-Widget-5.4.3.apk build/aligned.apk
 
 echo "== verify =="
-"$BT/apksigner" verify --print-certs Meta-Muse-Widget-5.4.2.apk
-ls -lh Meta-Muse-Widget-5.4.2.apk
+"$BT/apksigner" verify --print-certs Meta-Muse-Widget-5.4.3.apk
+ls -lh Meta-Muse-Widget-5.4.3.apk

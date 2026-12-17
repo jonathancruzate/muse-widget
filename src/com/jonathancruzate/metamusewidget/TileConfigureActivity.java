@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 
 import java.util.ArrayList;
@@ -72,6 +73,14 @@ public class TileConfigureActivity extends Activity {
                 finish();
             }
         });
-        setContentView(list);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (24 * getResources().getDisplayMetrics().density);
+        root.setPadding(pad, pad, pad, 0);
+        root.addView(SuiteHeader.build(this,
+                getString(R.string.pack_tile_name), null));
+        root.addView(list, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        setContentView(root);
     }
 }

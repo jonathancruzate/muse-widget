@@ -48,6 +48,8 @@ public class PickerActivity extends Activity {
         scroll.addView(root, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(scroll);
+        root.addView(SuiteHeader.build(this,
+                getString(R.string.picker_title), null));
 
         List<UriCatalog.Entry> entries = UriCatalog.pickerEntries();
         String lastGroup = null;

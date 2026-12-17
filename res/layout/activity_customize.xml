@@ -16,7 +16,7 @@
         android:layout_marginTop="24dp"
         android:text="@string/customize_title"
         android:textColor="@color/foreground"
-        android:textSize="24sp"
+        android:textSize="22sp"
         android:textStyle="bold" />
 
     <TextView

@@ -1,5 +1,7 @@
 # Muse Launcher Pack: Muse's home-screen front door to Muse
 
+- **v5.4.3 (versionCode 56) Samsung header rows, 2026-12-17:** suite fix order after the pill icon and headerless bugs. Screens called setTitle under NoActionBar, so nothing rendered. SuiteHeader helper adds the header row (22sp title left, real action icons right, 44dp) to Panel (refresh icon), Picker, SetupWizard, Search, Grid, House, TileConfigure; Customize title normalized 24sp to 22sp. Exempt: Compose (transient sheet), LaunchMuse and PackVoice (NoDisplay routers). No pill nav exists in this app. APK 491,211 bytes, SHA-256 `0b8ecbe661f21a56773bca1157208fb466a7dab028ccbdae76d877d6baf7c266`, guards passed, installed on the Fold8 read back 5.4.3/56. Record: `release-notes-v5.4.3.md`.
+
 The widget and companion app Muse built for Jonathan, first on his
 Galaxy S24+ and now installed on his Fold8, S24+, and Surface Duo
 (v5.4.2 verified on all three Dec 15, 2026):

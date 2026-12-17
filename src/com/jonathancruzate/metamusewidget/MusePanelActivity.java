@@ -73,6 +73,13 @@ public class MusePanelActivity extends Activity {
         scroll.addView(root, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(scroll);
+        root.addView(SuiteHeader.build(this,
+                getString(R.string.muse_companion_title),
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        refreshUpNext();
+                    }
+                }));
 
         // ---- Viewing area: greeting + date ----
         TextView greeting = new TextView(this);
