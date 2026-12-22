@@ -205,6 +205,62 @@ public class SetupWizardActivity extends Activity {
             root.addView(healthBtn);
         }
 
+        // Shizuku boost (optional, v5.5.0): quiet status row.
+        // Absent Shizuku is one line and no button, never a nag.
+        // The request button appears only when Shizuku is
+        // installed and running but ungranted; it only requests,
+        // the grant is Jonathan's tap inside Shizuku.
+        root.addView(row(getString(R.string.pack_wizard_boost),
+                ShizukuBoost.uiState(this)));
+        ShizukuBoost.State boost = ShizukuBoost.state(this);
+        if (boost.installed && boost.running && !boost.granted) {
+            Button boostBtn = new Button(this);
+            boostBtn.setText(R.string.pack_wizard_boost_request);
+            boostBtn.setOnClickListener(
+                    new android.view.View.OnClickListener() {
+                @Override
+                public void onClick(android.view.View v) {
+                    String failure = ShizukuBoost.requestPermission(
+                            SetupWizardActivity.this);
+                    if (failure != null) {
+                        Toast.makeText(SetupWizardActivity.this,
+                                "Boost request: " + failure,
+                                Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+            root.addView(boostBtn);
+        }
+        if (boost.boostOn()) {
+            Button verifyBtn = new Button(this);
+            verifyBtn.setText(R.string.pack_wizard_boost_verify);
+            verifyBtn.setOnClickListener(
+                    new android.view.View.OnClickListener() {
+                @Override
+                public void onClick(android.view.View v) {
+                    final android.content.Context app =
+                            getApplicationContext();
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            final String result = ShizukuBoost.ping(app);
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    Toast.makeText(
+                                            SetupWizardActivity.this,
+                                            "Boost ping: " + result,
+                                            Toast.LENGTH_LONG).show();
+                                    build();
+                                }
+                            });
+                        }
+                    }).start();
+                }
+            });
+            root.addView(verifyBtn);
+        }
+
         Button recheck = new Button(this);
         recheck.setText(R.string.pack_wizard_recheck);
         recheck.setOnClickListener(

@@ -35,7 +35,7 @@ echo "== aapt2 link =="
   --manifest AndroidManifest.xml \
   --java build/gen \
   --min-sdk-version 24 --target-sdk-version 35 \
-  --version-code 56 --version-name "5.4.3" \
+  --version-code 57 --version-name "5.5.0" \
   build/res.zip
 
 echo "== panel data lane: deleted (2026-12-15) =="
@@ -43,12 +43,56 @@ echo "== panel data lane: deleted (2026-12-15) =="
 # app on 2026-12-15 at Jonathan's order: no endpoint setting, no
 # feed client, no producer. The no-secrets guard below keeps the
 # baked-artifact patterns as a regression check.
+echo "== shizuku libs guard (v5.5.0) =="
+# Optional Shizuku boost tier: vendored official dev.rikka.shizuku
+# 13.1.5 api/provider/aidl/shared from Maven Central, house
+# pattern (AAR+POM in libs-src/, extracted classes.jar in libs/,
+# local-only build input like the keystore). Provenance and
+# hashes: docs/v5.5.0-shizuku-boost-2026-12-22.md. No AndroidX:
+# the jars reference none at runtime (annotation is a runtime
+# scope POM entry only), and the dex guard below enforces it.
+for pair in \
+  "libs/shizuku-api-13.1.5.jar 4315fcd853f487321548be5a997749fe43105fa29aaaa6f6e7a8cdc958a38357" \
+  "libs/shizuku-provider-13.1.5.jar 35aee86b938cb8d06b315c9d73c30f41ec7cfdc10009a5de83733bc5c4db5051" \
+  "libs/shizuku-aidl-13.1.5.jar 584945c98f21b0c4e3ccdb74b51528f89852174c30bb2a4786c43a8ca456e496" \
+  "libs/shizuku-shared-13.1.5.jar 8557b8c715d374f8da18e148ca5b971d1c7435e91447e6d4f7664403c7328760"; do
+  set -- $pair
+  if [ ! -f "$1" ]; then
+    echo "SHIZUKU LIBS GUARD FAILED: $1 missing (refetch per docs/v5.5.0-shizuku-boost-2026-12-22.md)"
+    exit 1
+  fi
+  ACTUAL="$(sha256sum "$1" | cut -d' ' -f1)"
+  if [ "$ACTUAL" != "$2" ]; then
+    echo "SHIZUKU LIBS GUARD FAILED: $1 hash $ACTUAL != recorded $2"
+    exit 1
+  fi
+done
+LIB_JARS="$(ls libs/shizuku-*.jar)"
+LIB_CP="$(echo "$LIB_JARS" | tr '\n' ':' | sed 's/:$//')"
+echo "shizuku libs guard passed"
+
 echo "== javac =="
 find src build/gen -name "*.java" > build/sources.txt
-javac -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d build/classes @build/sources.txt
+javac -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -cp "$LIB_CP" -d build/classes @build/sources.txt
 
 echo "== d8 =="
-"$BT/d8" --release --min-api 24 --lib "$ANDROID_JAR" --output build/dex $(find build/classes -name "*.class")
+"$BT/d8" --release --min-api 24 --lib "$ANDROID_JAR" --output build/dex $(find build/classes -name "*.class") $LIB_JARS
+
+echo "== shizuku dex guard (v5.5.0) =="
+"$BT/dexdump" -f build/dex/classes.dex > build/dexdump.txt
+for cls in "Lrikka/shizuku/Shizuku;" "Lrikka/shizuku/ShizukuProvider;" \
+           "Lcom/jonathancruzate/metamusewidget/ShizukuBoost;" \
+           "Lcom/jonathancruzate/metamusewidget/BoostUserService;"; do
+  if ! grep -q "Class descriptor.*$cls" build/dexdump.txt; then
+    echo "SHIZUKU DEX GUARD FAILED: $cls missing from dex"
+    exit 1
+  fi
+done
+if grep "Class descriptor  : 'Landroidx/" build/dexdump.txt > /dev/null; then
+  echo "SHIZUKU DEX GUARD FAILED: androidx class defined in dex (none allowed)"
+  exit 1
+fi
+echo "shizuku dex guard passed"
 
 echo "== package dex =="
 # classes.dex must sit at the APK root, not under dex/
@@ -128,8 +172,8 @@ echo "no-secrets guard passed"
 echo "== zipalign + sign =="
 "$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
 "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$PASS" --key-pass "pass:$PASS" \
-  --out Meta-Muse-Widget-5.4.3.apk build/aligned.apk
+  --out Meta-Muse-Widget-5.5.0.apk build/aligned.apk
 
 echo "== verify =="
-"$BT/apksigner" verify --print-certs Meta-Muse-Widget-5.4.3.apk
-ls -lh Meta-Muse-Widget-5.4.3.apk
+"$BT/apksigner" verify --print-certs Meta-Muse-Widget-5.5.0.apk
+ls -lh Meta-Muse-Widget-5.5.0.apk

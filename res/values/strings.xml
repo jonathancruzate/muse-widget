@@ -170,6 +170,9 @@
     <string name="pack_wizard_revoke_button">Revoke pairing</string>
     <string name="pack_wizard_open_settings">Open app settings</string>
     <string name="pack_wizard_recheck">Re-check</string>
+    <string name="pack_wizard_boost">Shizuku boost (optional)</string>
+    <string name="pack_wizard_boost_request">Request Shizuku access (optional)</string>
+    <string name="pack_wizard_boost_verify">Verify boost</string>
     <string name="pack_pair_ok">Paired with Device Assistance</string>
     <string name="pack_pair_failed">Pairing did not complete. Open the pairing window in Device Assistance first.</string>
     <string name="pack_action_failed">That action did not go through</string>

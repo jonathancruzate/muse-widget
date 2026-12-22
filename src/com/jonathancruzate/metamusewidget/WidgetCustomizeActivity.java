@@ -62,6 +62,9 @@ public class WidgetCustomizeActivity extends Activity {
         // App-icon shortcuts land here with a widget://shortcut/*
         // data URI: route and finish before the page draws.
         if (routeShortcut(getIntent())) return;
+        // v5.5.0: quiet Shizuku boost status log (no UI, no
+        // prompt), verifiable over ADB logcat.
+        ShizukuBoost.logStatus(this);
         // The launcher label is the app name ("Muse Widget"); the
         // page itself is still titled Customize.
         setTitle(R.string.customize_title);

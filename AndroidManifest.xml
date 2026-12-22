@@ -21,6 +21,18 @@
          user's to give or withhold; without it the tile shows
          its designed empty state. -->
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <!-- v5.5.0 Shizuku OPTIONAL boost tier: declaring the API
+         permission and provider only lets Shizuku hand this app
+         its binder when Jonathan grants access inside Shizuku.
+         The app works fully without Shizuku installed; nothing
+         here grants anything by itself. Status and ping only,
+         see docs/v5.5.0-shizuku-boost-2026-12-22.md. -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+
+    <queries>
+        <!-- v5.5.0: detect the optional Shizuku install. -->
+        <package android:name="moe.shizuku.privileged.api" />
+    </queries>
 
     <application
         android:allowBackup="false"
@@ -28,6 +40,19 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/AppTheme">
+
+        <!-- v5.5.0 Shizuku client registration (provider AAR
+             contract): V3 support meta-data plus the binder
+             provider Shizuku delivers its binder through. -->
+        <meta-data android:name="moe.shizuku.client.V3_SUPPORT"
+            android:value="true" />
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="com.jonathancruzate.metamusewidget.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <!-- The ask page: type with suggestions, Enter sends the
              text into Muse's composer. Opened by the widget bar. -->
